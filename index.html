@@ -12,67 +12,151 @@
 <meta name="theme-color" content="#ffffff">
 <title>Daily mission board</title>
 <style>
-:root{
-  --bg:#fff; --ink:#2b2622; --muted:#9a9189; --line:#e4dfd8; --focus:#fbfaf8;
-  --c1:#6f4e37; --c2:#8a9a7b; --c3:#c49a6c; --c4:#b8b2a7;
-  color-scheme:light;
-  box-sizing:border-box;
-  padding-top:env(safe-area-inset-top,0px);
-  padding-bottom:env(safe-area-inset-bottom,0px);
-}
+:root{--bg:#fff;--ink:#2b2622;--muted:#9a9189;--line:#e4dfd8;--focus:#fbfaf8;--late:#b5523b;
+  --c1:#6f4e37;--c2:#8a9a7b;--c3:#c49a6c;--c4:#b8b2a7;color-scheme:light;box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
-body{margin:0;height:100%;background:var(--bg);color:var(--ink);
-  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Helvetica,Arial,sans-serif;
-  -webkit-font-smoothing:antialiased}
+body{margin:0;height:100%;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Helvetica,Arial,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
 .app{height:100%;display:flex;flex-direction:column;padding:1.25rem 1.25rem 1rem;max-width:1100px;margin:0 auto}
-header{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;padding:0 .5rem 1rem}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;flex-wrap:wrap;padding:0 .5rem .7rem}
 h1{margin:0;font-size:1.5rem;font-weight:600;letter-spacing:-.01em}
-#today{color:var(--muted);font-size:.95rem}
+#today{color:var(--muted);font-size:.9rem}
+.stats{display:flex;align-items:center;gap:.5rem;font-size:.9rem;font-variant-numeric:tabular-nums}
+.stats b{font-weight:600}.sep{color:var(--line)}
+#clr{color:var(--muted);font-size:.8rem;margin-left:.4rem}#clr:hover{color:var(--ink)}
+.bar{height:3px;background:var(--line);margin:0 .5rem .6rem;border-radius:2px;overflow:hidden}
+#fill{height:100%;width:0;background:var(--c1);transition:width .5s cubic-bezier(.2,.9,.3,1)}
 .grid{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
-.q{display:flex;flex-direction:column;min-height:0;min-width:0;padding:1rem 1.1rem;transition:background .2s}
+.q{display:flex;flex-direction:column;min-height:0;min-width:0;padding:.9rem 1.1rem;transition:background .2s}
 .q:focus-within{background:var(--focus)}
 .q:nth-child(1){border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
 .q:nth-child(2){border-bottom:1px solid var(--line)}
 .q:nth-child(3){border-right:1px solid var(--line)}
-label{display:flex;align-items:center;gap:.5rem;font-size:.85rem;font-weight:600;color:var(--ink);margin-bottom:.5rem}
-label i{width:.55rem;height:.55rem;border-radius:50%;background:var(--c)}
-label small{font-weight:400;color:var(--muted)}
-textarea{flex:1;min-height:0;width:100%;border:0;outline:0;resize:none;background:transparent;color:var(--ink);
-  font:inherit;font-size:1rem;line-height:1.6;caret-color:var(--c);padding:0}
-textarea::placeholder{color:#c9c2b9}
+h2{display:flex;align-items:center;gap:.5rem;font-size:.85rem;font-weight:600;margin:0 0 .4rem}
+h2 i{width:.55rem;height:.55rem;border-radius:50%;background:var(--c)}
+h2 small{font-weight:400;color:var(--muted)}
+.list{flex:1;min-height:0;overflow-y:auto;cursor:text}
+.row{display:flex;align-items:center;gap:.6rem;padding:.3rem 0}
+.chk{flex:none;width:1.2rem;height:1.2rem;border-radius:50%;border:1.5px solid var(--c);position:relative;transition:background .15s,transform .15s}
+.chk:hover{background:color-mix(in srgb,var(--c) 15%,transparent)}
+.done .chk{background:var(--c)}
+.done .chk::after{content:"";position:absolute;left:.34rem;top:.14rem;width:.3rem;height:.58rem;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.chk.pulse{animation:pulse .45s ease}
+@keyframes pulse{40%{transform:scale(1.35)}}
+.new .chk{border:1.5px dashed var(--line);pointer-events:none}
+.txt{flex:1;min-width:0;border:0;outline:0;background:transparent;font:inherit;font-size:1rem;color:inherit;padding:0;caret-color:var(--c)}
+.txt::placeholder{color:#c9c2b9}
+.done .txt{color:var(--muted);text-decoration:line-through}
+.meta{font-size:.72rem;color:var(--muted);white-space:nowrap}
+.meta.late{color:var(--late)}.meta.xp{color:var(--c)}
+.del{color:var(--muted);font-size:1.1rem;line-height:1;opacity:0;padding:0 .15rem}
+.row:hover .del,.row:focus-within .del{opacity:.6}.del:hover{opacity:1!important}
+@media (hover:none){.del{opacity:.35}}
+.pop{position:fixed;z-index:9;pointer-events:none;font-weight:600;font-size:1rem;color:var(--c1);white-space:nowrap;animation:up 1.2s ease-out forwards}
+.lvlup{left:50%;top:38%;transform:translateX(-50%);font-size:1.6rem;animation:lv 1.8s ease-out forwards}
+@keyframes up{from{opacity:0;transform:translateY(0)}15%{opacity:1}to{opacity:0;transform:translateY(-3rem)}}
+@keyframes lv{0%{opacity:0;transform:translateX(-50%) scale(.8)}20%{opacity:1;transform:translateX(-50%) scale(1.1)}80%{opacity:1}100%{opacity:0;transform:translateX(-50%) scale(1)}}
+@media (prefers-reduced-motion:reduce){.pop,.chk.pulse{animation-duration:.01s}}
 @media (max-width:640px){
-  .app{padding:.75rem .5rem .5rem}
-  h1{font-size:1.2rem}
-  .q{padding:.7rem}
-  label small{display:none}
-  textarea{font-size:16px;line-height:1.5}
+  .app{padding:.75rem .5rem .5rem}h1{font-size:1.2rem}.q{padding:.6rem}
+  h2 small{display:none}.meta{font-size:.68rem}.txt{font-size:16px}.stats{font-size:.8rem;gap:.35rem}
 }
 </style>
 </head>
 <body>
 <div class="app">
-  <header><h1>Daily mission board</h1><span id="today"></span></header>
-  <main class="grid">
-    <section class="q" style="--c:var(--c1)"><label for="q1"><i></i>Important · urgent <small>Do now</small></label><textarea id="q1" placeholder="Write here"></textarea></section>
-    <section class="q" style="--c:var(--c2)"><label for="q2"><i></i>Important · not urgent <small>Schedule</small></label><textarea id="q2" placeholder="Write here"></textarea></section>
-    <section class="q" style="--c:var(--c3)"><label for="q3"><i></i>Not important · urgent <small>Hand off</small></label><textarea id="q3" placeholder="Write here"></textarea></section>
-    <section class="q" style="--c:var(--c4)"><label for="q4"><i></i>Not important · not urgent <small>Let go</small></label><textarea id="q4" placeholder="Write here"></textarea></section>
-  </main>
+  <header>
+    <div><h1>Daily mission board</h1><span id="today"></span></div>
+    <div class="stats"><b id="lvl"></b><span class="sep">·</span><span id="xp"></span><span class="sep">·</span><span id="streak"></span><button id="clr" type="button">Clear done</button></div>
+  </header>
+  <div class="bar"><div id="fill"></div></div>
+  <main class="grid" id="grid"></main>
 </div>
 <script>
-try{document.getElementById("today").textContent=new Date().toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"});}catch(e){}
-var KEY="quadrant-notes-v2";
-var data={q1:"",q2:"",q3:"",q4:""};
-try{var s=localStorage.getItem(KEY);if(s){var p=JSON.parse(s);for(var k in data){if(typeof p[k]==="string")data[k]=p[k];}}}catch(e){}
-Object.keys(data).forEach(function(id){
-  var t=document.getElementById(id);
-  t.value=data[id];
-  t.addEventListener("input",function(){
-    data[id]=t.value;
-    try{localStorage.setItem(KEY,JSON.stringify(data));}catch(e){}
+var DAY=864e5;
+var Q={q1:{n:"Important · urgent",s:"3 days",d:3,b:100,c:"--c1"},q2:{n:"Important · not urgent",s:"1 month",d:30,b:80,c:"--c2"},
+ q3:{n:"Not important · urgent",s:"1 day",d:1,b:20,c:"--c3"},q4:{n:"Not important · not urgent",s:"no deadline",d:0,b:5,c:"--c4"}};
+var KEY="mission-v3",S={tasks:{q1:[],q2:[],q3:[],q4:[]},xp:0,streak:0,last:""};
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+try{var raw=localStorage.getItem(KEY);
+  if(raw){var p=JSON.parse(raw);if(p&&p.tasks){S=p;}}
+  else{var old=localStorage.getItem("quadrant-notes-v2");
+    if(old){var o=JSON.parse(old);for(var k in Q){(o[k]||"").split("\n").forEach(function(l){if(l.trim())S.tasks[k].push({id:uid(),text:l.trim(),created:Date.now(),done:false});});}}}
+}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function dkey(d){return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();}
+function lvl(x){return Math.floor(Math.sqrt(x/100))+1;}
+function streakNow(){var t=dkey(new Date()),y=dkey(new Date(Date.now()-DAY));return(S.last===t||S.last===y)?S.streak:0;}
+function award(q,t){var c=Q[q],el=Date.now()-t.created,xp,st=0;
+  if(!c.d){xp=c.b;st=1;}
+  else{var tot=c.d*DAY;
+    if(el<=tot){var f=1-el/tot;xp=Math.round(c.b*(1+.5*f));st=el<DAY?3:(f>.5?2:1);}
+    else{xp=Math.round(c.b*.25);}}
+  return{xp:xp,st:st};}
+function meta(q,t){var m=document.createElement("span");m.className="meta";
+  if(t.done){m.className+=" xp";m.textContent="+"+t.xp+" XP";return m;}
+  if(!Q[q].d)return m;
+  var r=t.created+Q[q].d*DAY-Date.now();
+  if(r<0){m.className+=" late";m.textContent="overdue";}
+  else if(r>=2*DAY)m.textContent=Math.floor(r/DAY)+"d";
+  else if(r>=36e5)m.textContent=Math.floor(r/36e5)+"h";
+  else m.textContent="<1h";
+  return m;}
+function pop(txt,el,cls){var s=document.createElement("div");s.className="pop"+(cls?" "+cls:"");s.textContent=txt;
+  if(el){var r=el.getBoundingClientRect();s.style.left=Math.max(8,r.left)+"px";s.style.top=r.top+"px";}
+  document.body.appendChild(s);setTimeout(function(){s.remove();},1900);}
+function stats(){var x=S.xp,L=lvl(x),a=100*(L-1)*(L-1),b=100*L*L;
+  document.getElementById("lvl").textContent="Lv "+L;
+  document.getElementById("xp").textContent=x+" XP";
+  document.getElementById("streak").textContent="\uD83D\uDD25 "+streakNow();
+  document.getElementById("fill").style.width=Math.min(100,(x-a)/(b-a)*100)+"%";}
+function toggle(q,t,btn){
+  if(!t.done){var a=award(q,t),before=lvl(S.xp);
+    t.done=true;t.xp=a.xp;t.doneAt=Date.now();S.xp+=a.xp;
+    var tk=dkey(new Date()),yk=dkey(new Date(Date.now()-DAY));
+    if(S.last!==tk){S.streak=(S.last===yk)?S.streak+1:1;S.last=tk;}
+    save();render();
+    var nb=document.querySelector('[data-id="'+t.id+'"] .chk');
+    if(nb){nb.classList.add("pulse");pop("+"+a.xp+" XP"+(a.st?"  "+"\u2605".repeat(a.st):""),nb);}
+    if(lvl(S.xp)>before)setTimeout(function(){pop("Level "+lvl(S.xp)+"!",null,"lvlup");},350);
+  }else{S.xp=Math.max(0,S.xp-(t.xp||0));t.done=false;t.xp=0;save();render();}}
+function build(){var g=document.getElementById("grid");
+  Object.keys(Q).forEach(function(id){var c=Q[id],s=document.createElement("section");
+    s.className="q";s.id=id;s.style.setProperty("--c","var("+c.c+")");
+    s.innerHTML='<h2><i></i>'+c.n+' <small>'+c.s+'</small></h2><div class="list"></div>';
+    s.querySelector(".list").addEventListener("click",function(e){if(e.target.classList.contains("list")){var n=s.querySelector(".newt");if(n)n.focus();}});
+    g.appendChild(s);});}
+function render(focusQ){
+  Object.keys(Q).forEach(function(id){var list=document.querySelector("#"+id+" .list");list.innerHTML="";
+    var arr=S.tasks[id],ord=arr.filter(function(t){return!t.done;}).concat(arr.filter(function(t){return t.done;}));
+    ord.forEach(function(t){
+      var r=document.createElement("div");r.className="row"+(t.done?" done":"");r.dataset.id=t.id;
+      var b=document.createElement("button");b.className="chk";b.type="button";b.setAttribute("aria-label",t.done?"Mark not done":"Mark done");
+      b.onclick=function(){toggle(id,t,b);};
+      var i=document.createElement("input");i.className="txt";i.value=t.text;i.setAttribute("aria-label","Task");
+      i.addEventListener("input",function(){t.text=i.value;save();});
+      i.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();var n=list.querySelector(".newt");if(n)n.focus();}});
+      i.addEventListener("blur",function(){if(!i.value.trim()){S.tasks[id]=S.tasks[id].filter(function(x){return x!==t;});save();render();}});
+      var d=document.createElement("button");d.className="del";d.type="button";d.textContent="\u00d7";d.setAttribute("aria-label","Erase task");
+      d.onclick=function(){if(t.done)S.xp=Math.max(0,S.xp-(t.xp||0));S.tasks[id]=S.tasks[id].filter(function(x){return x!==t;});save();render();};
+      r.appendChild(b);r.appendChild(i);r.appendChild(meta(id,t));r.appendChild(d);list.appendChild(r);});
+    var n=document.createElement("div");n.className="row new";
+    n.innerHTML='<span class="chk"></span><input class="txt newt" placeholder="Add task" aria-label="Add task">';
+    var ni=n.querySelector("input");
+    function add(){var v=ni.value.trim();if(!v)return false;S.tasks[id].push({id:uid(),text:v,created:Date.now(),done:false});save();render(id);return true;}
+    ni.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();add();}});
+    ni.addEventListener("blur",function(){if(ni.value.trim()){S.tasks[id].push({id:uid(),text:ni.value.trim(),created:Date.now(),done:false});save();ni.value="";render();}});
+    list.appendChild(n);
+    if(focusQ===id){ni.focus();list.scrollTop=list.scrollHeight;}
   });
-});
+  stats();}
+document.getElementById("clr").onclick=function(){Object.keys(Q).forEach(function(k){S.tasks[k]=S.tasks[k].filter(function(t){return!t.done;});});save();render();};
+try{document.getElementById("today").textContent=new Date().toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"});}catch(e){}
+build();render();
+setInterval(function(){if(!document.activeElement||document.activeElement.tagName!=="INPUT")render();},60000);
 if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){});}
 </script>
 </body>
