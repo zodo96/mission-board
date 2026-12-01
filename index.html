@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mission board">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ffffff">
+<title>Daily mission board</title>
+<style>
+:root{
+  --bg:#fff; --ink:#2b2622; --muted:#9a9189; --line:#e4dfd8; --focus:#fbfaf8;
+  --c1:#6f4e37; --c2:#8a9a7b; --c3:#c49a6c; --c4:#b8b2a7;
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;height:100%;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+.app{height:100%;display:flex;flex-direction:column;padding:1.25rem 1.25rem 1rem;max-width:1100px;margin:0 auto}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;padding:0 .5rem 1rem}
+h1{margin:0;font-size:1.5rem;font-weight:600;letter-spacing:-.01em}
+#today{color:var(--muted);font-size:.95rem}
+.grid{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
+.q{display:flex;flex-direction:column;min-height:0;min-width:0;padding:1rem 1.1rem;transition:background .2s}
+.q:focus-within{background:var(--focus)}
+.q:nth-child(1){border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.q:nth-child(2){border-bottom:1px solid var(--line)}
+.q:nth-child(3){border-right:1px solid var(--line)}
+label{display:flex;align-items:center;gap:.5rem;font-size:.85rem;font-weight:600;color:var(--ink);margin-bottom:.5rem}
+label i{width:.55rem;height:.55rem;border-radius:50%;background:var(--c)}
+label small{font-weight:400;color:var(--muted)}
+textarea{flex:1;min-height:0;width:100%;border:0;outline:0;resize:none;background:transparent;color:var(--ink);
+  font:inherit;font-size:1rem;line-height:1.6;caret-color:var(--c);padding:0}
+textarea::placeholder{color:#c9c2b9}
+@media (max-width:640px){
+  .app{padding:.75rem .5rem .5rem}
+  h1{font-size:1.2rem}
+  .q{padding:.7rem}
+  label small{display:none}
+  textarea{font-size:16px;line-height:1.5}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header><h1>Daily mission board</h1><span id="today"></span></header>
+  <main class="grid">
+    <section class="q" style="--c:var(--c1)"><label for="q1"><i></i>Important · urgent <small>Do now</small></label><textarea id="q1" placeholder="Write here"></textarea></section>
+    <section class="q" style="--c:var(--c2)"><label for="q2"><i></i>Important · not urgent <small>Schedule</small></label><textarea id="q2" placeholder="Write here"></textarea></section>
+    <section class="q" style="--c:var(--c3)"><label for="q3"><i></i>Not important · urgent <small>Hand off</small></label><textarea id="q3" placeholder="Write here"></textarea></section>
+    <section class="q" style="--c:var(--c4)"><label for="q4"><i></i>Not important · not urgent <small>Let go</small></label><textarea id="q4" placeholder="Write here"></textarea></section>
+  </main>
+</div>
+<script>
+try{document.getElementById("today").textContent=new Date().toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"});}catch(e){}
+var KEY="quadrant-notes-v2";
+var data={q1:"",q2:"",q3:"",q4:""};
+try{var s=localStorage.getItem(KEY);if(s){var p=JSON.parse(s);for(var k in data){if(typeof p[k]==="string")data[k]=p[k];}}}catch(e){}
+Object.keys(data).forEach(function(id){
+  var t=document.getElementById(id);
+  t.value=data[id];
+  t.addEventListener("input",function(){
+    data[id]=t.value;
+    try{localStorage.setItem(KEY,JSON.stringify(data));}catch(e){}
+  });
+});
+if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){});}
+</script>
+</body>
+</html>
