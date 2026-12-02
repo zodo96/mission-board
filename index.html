@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -12,57 +15,57 @@
 <meta name="theme-color" content="#ffffff">
 <title>Daily mission board</title>
 <style>
-:root{--bg:#fff;--ink:#2b2622;--muted:#9a9189;--line:#e4dfd8;--focus:#fbfaf8;--late:#b5523b;
+:root{--bg:#fff;--ink:#2b2622;--muted:#9a9189;--line:#ece8e2;--focus:#fbfaf8;--late:#b5523b;
   --c1:#6f4e37;--c2:#8a9a7b;--c3:#c49a6c;--c4:#b8b2a7;color-scheme:light;box-sizing:border-box;
   padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
-body{margin:0;height:100%;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;
-  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Helvetica,Arial,sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;
+  font-family:"Heebo",-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Helvetica,Arial,sans-serif}
 button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
-.app{height:100%;display:flex;flex-direction:column;padding:1.25rem 1.25rem 1rem;max-width:1100px;margin:0 auto}
-header{display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;flex-wrap:wrap;padding:0 .5rem .7rem}
-h1{margin:0;font-size:1.5rem;font-weight:600;letter-spacing:-.01em}
+.app{min-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;padding:1.25rem 1.75rem 1rem;max-width:1100px;margin:0 auto}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;flex-wrap:wrap;padding:0 2.2rem 1rem}
+h1{margin:0;font-size:1.6rem;font-weight:700;letter-spacing:-.01em}
 #today{color:var(--muted);font-size:.9rem}
 .stats{display:flex;align-items:center;gap:.5rem;font-size:.9rem;font-variant-numeric:tabular-nums}
 .stats b{font-weight:600}.sep{color:var(--line)}
 #clr{color:var(--muted);font-size:.8rem;margin-left:.4rem}#clr:hover{color:var(--ink)}
-.bar{height:3px;background:var(--line);margin:0 .5rem .6rem;border-radius:2px;overflow:hidden}
+.bar{height:3px;background:var(--line);margin:0 2.2rem .6rem;border-radius:2px;overflow:hidden}
 #fill{height:100%;width:0;background:var(--c1);transition:width .5s cubic-bezier(.2,.9,.3,1)}
-.grid{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
-.q{display:flex;flex-direction:column;min-height:0;min-width:0;padding:.9rem 1.1rem;transition:background .2s}
+.grid{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto}
+.q{display:flex;flex-direction:column;min-height:0;min-width:0;padding:1.1rem 2.2rem;transition:background .2s}
 .q:focus-within{background:var(--focus)}
 .q:nth-child(1){border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
 .q:nth-child(2){border-bottom:1px solid var(--line)}
 .q:nth-child(3){border-right:1px solid var(--line)}
-h2{display:flex;align-items:center;gap:.5rem;font-size:.85rem;font-weight:600;margin:0 0 .4rem}
+h2{display:flex;align-items:center;gap:.5rem;font-size:.85rem;font-weight:600;margin:0 0 .8rem}
 h2 i{width:.55rem;height:.55rem;border-radius:50%;background:var(--c)}
 h2 small{font-weight:400;color:var(--muted)}
-.list{flex:1;min-height:0;overflow-y:auto;cursor:text}
-.row{display:flex;align-items:center;gap:.6rem;padding:.3rem 0}
-.chk{flex:none;width:1.2rem;height:1.2rem;border-radius:50%;border:1.5px solid var(--c);position:relative;transition:background .15s,transform .15s}
+.list{flex:1;cursor:text;padding-bottom:1.5rem}
+.row{display:flex;align-items:flex-start;gap:.85rem;padding:.9rem 0}
+.body{flex:1;min-width:0;display:flex;flex-direction:column}.body .txt{flex:none}.body .meta{margin-top:.2rem}.del{margin-top:.05rem}
+.chk{flex:none;margin-top:.25rem;width:1.2rem;height:1.2rem;border-radius:50%;border:1.5px solid var(--c);position:relative;transition:background .15s,transform .15s}
 .chk:hover{background:color-mix(in srgb,var(--c) 15%,transparent)}
 .done .chk{background:var(--c)}
 .done .chk::after{content:"";position:absolute;left:.34rem;top:.14rem;width:.3rem;height:.58rem;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
 .chk.pulse{animation:pulse .45s ease}
 @keyframes pulse{40%{transform:scale(1.35)}}
 .new .chk{border:1.5px dashed var(--line);pointer-events:none}
-.txt{flex:1;min-width:0;border:0;outline:0;background:transparent;font:inherit;font-size:1rem;color:inherit;padding:0;caret-color:var(--c)}
+.txt{flex:1;min-width:0;resize:none;overflow:hidden;line-height:1.7;font-weight:400;border:0;outline:0;background:transparent;font:inherit;font-size:1rem;color:inherit;padding:0;caret-color:var(--c)}
 .txt::placeholder{color:#c9c2b9}
 .done .txt{color:var(--muted);text-decoration:line-through}
 .meta{font-size:.72rem;color:var(--muted);white-space:nowrap}
 .meta.late{color:var(--late)}.meta.xp{color:var(--c)}
 .del{color:var(--muted);font-size:1.1rem;line-height:1;opacity:0;padding:0 .15rem}
 .row:hover .del,.row:focus-within .del{opacity:.6}.del:hover{opacity:1!important}
-@media (hover:none){.del{opacity:.35}}
 .pop{position:fixed;z-index:9;pointer-events:none;font-weight:600;font-size:1rem;color:var(--c1);white-space:nowrap;animation:up 1.2s ease-out forwards}
 .lvlup{left:50%;top:38%;transform:translateX(-50%);font-size:1.6rem;animation:lv 1.8s ease-out forwards}
 @keyframes up{from{opacity:0;transform:translateY(0)}15%{opacity:1}to{opacity:0;transform:translateY(-3rem)}}
 @keyframes lv{0%{opacity:0;transform:translateX(-50%) scale(.8)}20%{opacity:1;transform:translateX(-50%) scale(1.1)}80%{opacity:1}100%{opacity:0;transform:translateX(-50%) scale(1)}}
 @media (prefers-reduced-motion:reduce){.pop,.chk.pulse{animation-duration:.01s}}
 @media (max-width:640px){
-  .app{padding:.75rem .5rem .5rem}h1{font-size:1.2rem}.q{padding:.6rem}
-  h2 small{display:none}.meta{font-size:.68rem}.txt{font-size:16px}.stats{font-size:.8rem;gap:.35rem}
+  .app{padding:.75rem .9rem .5rem}h1{font-size:1.2rem}.q{padding:.9rem 1.1rem}header{padding:0 1.1rem 1rem}.bar{margin:0 1.1rem .6rem}
+  h2 small{display:none}.meta{font-size:.7rem}.txt{font-size:16px}.stats{font-size:.8rem;gap:.35rem}
 }
 </style>
 </head>
@@ -129,6 +132,10 @@ function build(){var g=document.getElementById("grid");
     s.innerHTML='<h2><i></i>'+c.n+' <small>'+c.s+'</small></h2><div class="list"></div>';
     s.querySelector(".list").addEventListener("click",function(e){if(e.target.classList.contains("list")){var n=s.querySelector(".newt");if(n)n.focus();}});
     g.appendChild(s);});}
+function grow(e){e.style.height="auto";e.style.height=e.scrollHeight+"px";}
+function regrow(){document.querySelectorAll("textarea.txt").forEach(grow);}
+window.addEventListener("resize",regrow);
+try{document.fonts.ready.then(regrow);}catch(e){}
 function render(focusQ){
   Object.keys(Q).forEach(function(id){var list=document.querySelector("#"+id+" .list");list.innerHTML="";
     var arr=S.tasks[id],ord=arr.filter(function(t){return!t.done;}).concat(arr.filter(function(t){return t.done;}));
@@ -136,15 +143,15 @@ function render(focusQ){
       var r=document.createElement("div");r.className="row"+(t.done?" done":"");r.dataset.id=t.id;
       var b=document.createElement("button");b.className="chk";b.type="button";b.setAttribute("aria-label",t.done?"Mark not done":"Mark done");
       b.onclick=function(){toggle(id,t,b);};
-      var i=document.createElement("input");i.className="txt";i.value=t.text;i.setAttribute("aria-label","Task");
-      i.addEventListener("input",function(){t.text=i.value;save();});
+      var i=document.createElement("textarea");i.rows=1;i.dir="auto";i.className="txt";i.value=t.text;i.setAttribute("aria-label","Task");
+      i.addEventListener("input",function(){t.text=i.value;save();grow(i);});
       i.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();var n=list.querySelector(".newt");if(n)n.focus();}});
       i.addEventListener("blur",function(){if(!i.value.trim()){S.tasks[id]=S.tasks[id].filter(function(x){return x!==t;});save();render();}});
       var d=document.createElement("button");d.className="del";d.type="button";d.textContent="\u00d7";d.setAttribute("aria-label","Erase task");
       d.onclick=function(){if(t.done)S.xp=Math.max(0,S.xp-(t.xp||0));S.tasks[id]=S.tasks[id].filter(function(x){return x!==t;});save();render();};
-      r.appendChild(b);r.appendChild(i);r.appendChild(meta(id,t));r.appendChild(d);list.appendChild(r);});
+      var w=document.createElement("div");w.className="body";w.appendChild(i);w.appendChild(meta(id,t));r.appendChild(b);r.appendChild(w);r.appendChild(d);list.appendChild(r);grow(i);});
     var n=document.createElement("div");n.className="row new";
-    n.innerHTML='<span class="chk"></span><input class="txt newt" placeholder="Add task" aria-label="Add task">';
+    n.innerHTML='<span class="chk"></span><input class="txt newt" dir="auto" placeholder="Add task" aria-label="Add task">';
     var ni=n.querySelector("input");
     function add(){var v=ni.value.trim();if(!v)return false;S.tasks[id].push({id:uid(),text:v,created:Date.now(),done:false});save();render(id);return true;}
     ni.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();add();}});
@@ -156,7 +163,7 @@ function render(focusQ){
 document.getElementById("clr").onclick=function(){Object.keys(Q).forEach(function(k){S.tasks[k]=S.tasks[k].filter(function(t){return!t.done;});});save();render();};
 try{document.getElementById("today").textContent=new Date().toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"});}catch(e){}
 build();render();
-setInterval(function(){if(!document.activeElement||document.activeElement.tagName!=="INPUT")render();},60000);
+setInterval(function(){if(!document.activeElement||!/INPUT|TEXTAREA/.test(document.activeElement.tagName))render();},60000);
 if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){});}
 </script>
 </body>
